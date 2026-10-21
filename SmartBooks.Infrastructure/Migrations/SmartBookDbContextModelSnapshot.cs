@@ -39,9 +39,6 @@ namespace SmartBooks.Infrastructure.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<DateTime>("FechaNacimiento")
-                        .HasColumnType("datetime(6)");
-
                     b.Property<string>("Identificacion")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -76,9 +73,8 @@ namespace SmartBooks.Infrastructure.Migrations
                     b.Property<int>("LibroId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Lote")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                    b.Property<int>("Lote")
+                        .HasColumnType("int");
 
                     b.Property<int>("Unidades")
                         .HasColumnType("int");
@@ -108,9 +104,8 @@ namespace SmartBooks.Infrastructure.Migrations
                     b.Property<int>("LibroId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Lote")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                    b.Property<int>("Lote")
+                        .HasColumnType("int");
 
                     b.Property<int>("StockDisponible")
                         .IsConcurrencyToken()
@@ -129,10 +124,6 @@ namespace SmartBooks.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<string>("Edicion")
-                        .IsRequired()
-                        .HasColumnType("varchar(255)");
-
                     b.Property<string>("Nivel")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -146,7 +137,7 @@ namespace SmartBooks.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre", "Nivel", "Tipo", "Edicion")
+                    b.HasIndex("Nombre", "Nivel", "Tipo")
                         .IsUnique();
 
                     b.ToTable("Libros");
@@ -154,8 +145,9 @@ namespace SmartBooks.Infrastructure.Migrations
 
             modelBuilder.Entity("SmartBooks.Domain.Entities.Lote", b =>
                 {
-                    b.Property<string>("Codigo")
-                        .HasColumnType("varchar(255)");
+                    b.Property<int>("Codigo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
                     b.Property<bool>("Actual")
                         .HasColumnType("tinyint(1)");
@@ -226,13 +218,13 @@ namespace SmartBooks.Infrastructure.Migrations
                         {
                             Id = 1,
                             Activo = true,
-                            CreatedAt = new DateTime(2026, 5, 7, 14, 23, 23, 864, DateTimeKind.Utc).AddTicks(1760),
+                            CreatedAt = new DateTime(2026, 8, 20, 0, 11, 47, 445, DateTimeKind.Utc).AddTicks(1310),
                             Email = "centrodeidiomas@yopmail.com",
                             Identificacion = "892201263",
                             Nombres = "Administrador CDI",
-                            PasswordHash = "UH7T7TCORw3wk1eo/CcYri9zULemvUsqUCYY9O1iIcI=",
+                            PasswordHash = "jHKmR2V+FvLMUXmAOilYZD6rSySGiGm6gkSVc2bGrDM=",
                             Rol = 1,
-                            UpdatedAt = new DateTime(2026, 5, 7, 14, 23, 23, 840, DateTimeKind.Utc).AddTicks(4535)
+                            UpdatedAt = new DateTime(2026, 8, 20, 0, 11, 47, 438, DateTimeKind.Utc).AddTicks(9946)
                         });
                 });
 
@@ -248,9 +240,8 @@ namespace SmartBooks.Infrastructure.Migrations
                     b.Property<int>("LibroId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Lote")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                    b.Property<int>("Lote")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("decimal(18,2)");
@@ -280,7 +271,6 @@ namespace SmartBooks.Infrastructure.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("NumeroComprobante")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("NumeroRecibo")

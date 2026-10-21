@@ -25,7 +25,7 @@ public class UsuariosController : ControllerBase
 
 
         await _service.RegisterAsync(dto);
-        return Ok(new { mensaje = "Usuario registrado. Revisa tu correo para verificar tu cuenta." });
+        return Ok(new { mensaje = "Usuario registrado correctamente." });
 
 
     }

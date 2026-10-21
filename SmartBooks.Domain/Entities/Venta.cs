@@ -1,4 +1,5 @@
-﻿using SmartBooks.Domain.Entities;
+﻿using SmartBooks.Domain;
+using SmartBooks.Domain.Entities;
 
 public class Venta
 {
@@ -6,9 +7,9 @@ public class Venta
 
     public string NumeroRecibo { get; set; } = default!;
 
-    public string NumeroComprobante { get; set; } = default!;
+    public string? NumeroComprobante { get; set; }
 
-    public DateTime Fecha { get; set; } = DateTime.UtcNow;
+    public DateTime Fecha { get; set; } = ColombiaDateTime.Now;
 
     public int ClienteId { get; set; }
     public Cliente Cliente { get; set; } = default!;

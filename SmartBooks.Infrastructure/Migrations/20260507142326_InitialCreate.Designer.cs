@@ -42,9 +42,6 @@ namespace SmartBooks.Infrastructure.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<DateTime>("FechaNacimiento")
-                        .HasColumnType("datetime(6)");
-
                     b.Property<string>("Identificacion")
                         .IsRequired()
                         .HasColumnType("varchar(255)");

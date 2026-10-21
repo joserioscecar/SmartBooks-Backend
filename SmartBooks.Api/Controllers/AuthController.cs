@@ -57,7 +57,17 @@ public class SeguridadController : ControllerBase
             dto.JwtExpiration = duracionToken;
 
             var result = await _usuariosService.LoginAsync(dto);
-            return Ok(new { token = result.Token, usuario = result.Usuario });
+            return Ok(new
+            {
+                token = result.Token,
+                usuario = new
+                {
+                    result.Usuario.Identificacion,
+                    result.Usuario.Nombres,
+                    result.Usuario.Email,
+                    result.Usuario.Rol
+                }
+            });
         }
         catch (UnauthorizedAccessException ex)
         {

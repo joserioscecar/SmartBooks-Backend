@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Interfaces;
 namespace SmartBooks.Api.Controllers;
 
@@ -24,7 +25,7 @@ public class DashboardController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Get()
     {
-        var hoy = DateOnly.FromDateTime(DateTime.Now);
+        var hoy = DateOnly.FromDateTime(ColombiaDateTime.Now);
         var totalLibros = await _libroRepository.GetCountAsync();
         var totalClientes = await _clienteRepository.GetCountAsync();
         var cantVentasMes = await _ventaRepository.CountMonthAsync(hoy);
@@ -35,7 +36,17 @@ public class DashboardController : ControllerBase
         {
             NumeroRecibo = v.NumeroRecibo,
             Total = v.Total,
-            Fecha = v.Fecha
+            Fecha = v.Fecha,
+            Items = v.Items.Select(i => new
+            {
+                LibroId = i.LibroId,
+                NombreLibro = i.Libro.Nombre,
+                Nivel = i.Libro.Nivel,
+                Lote = i.Lote,
+                Cantidad = i.Cantidad,
+                PrecioUnitario = i.PrecioUnitario,
+                Subtotal = i.Subtotal
+            }).ToList()
         }).ToList();
 
         return Ok(new

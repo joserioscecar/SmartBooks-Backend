@@ -15,9 +15,5 @@ public class CreateLibroValidator : AbstractValidator<CreateLibroDto>
 
         RuleFor(x => (int)x.Tipo)
             .InclusiveBetween(1, 2).WithMessage("El tipo debe ser 1 (Student's Book) o 2 (Workbook).");
-
-
-        RuleFor(x => x.Edicion)
-            .NotEmpty().WithMessage("La edición es obligatoria.");
     }
 }

@@ -27,11 +27,16 @@ public class IngresoRepository : IIngresoRepository
         await _db.SaveChangesAsync();
     }
 
-    public async Task<int[]> GetLotesAsync()
+    public async Task<int[]> GetLotesAsync(int libroId)
     {
 
-        return await _db.Inventarios.AsNoTracking()
-            .Select(l => l.Lote).Distinct()
+        return await _db.Lotes.AsNoTracking()
+            .Where(l => _db.Inventarios.Any(i =>
+                i.LibroId == libroId
+                && i.StockDisponible > 0
+                && i.Lote == l.Codigo))
+            .Select(l => l.Codigo)
+            .OrderBy(c => c)
             .ToArrayAsync();
     }
 }

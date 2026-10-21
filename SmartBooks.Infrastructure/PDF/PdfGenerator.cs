@@ -1,6 +1,7 @@
 ﻿using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Entities;
 using System.IO;
 using SmartBooks.Application.Interfaces;
@@ -224,7 +225,7 @@ namespace SmartBooks.Infrastructure.PDF
 
                             row.ConstantItem(200).AlignRight().Column(col =>
                             {
-                                col.Item().Text($"Generado: {DateTime.Now:dd/MM/yyyy HH:mm}")
+                                col.Item().Text($"Generado: {ColombiaDateTime.Now:dd/MM/yyyy HH:mm}")
                                    .FontSize(9)
                                    .FontColor(secondaryColor);
                             });

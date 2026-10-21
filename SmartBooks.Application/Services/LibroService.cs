@@ -42,8 +42,7 @@ public class LibroService : ILibroService
         var libroId = _libroRepository.Queryable()
             .Where(l => l.Nombre == dto.Nombre
                      && l.Nivel == dto.Nivel
-                     && l.Tipo == dto.Tipo
-                     && l.Edicion == dto.Edicion)
+                     && l.Tipo == dto.Tipo)
             .Select(l => l.Id)
             .FirstOrDefault();
 
@@ -107,9 +106,6 @@ public class LibroService : ILibroService
         if (dto.Tipo.HasValue)
             q = q.Where(l => (int)l.Tipo == dto.Tipo.Value);
 
-        if (!string.IsNullOrWhiteSpace(dto.Edicion))
-            q = q.Where(l => l.Edicion.Contains(dto.Edicion));
-
         var items = await Task.FromResult(q.Select(l => l).ToList());
         return _mapper.Map<IEnumerable<LibroDto>>(items);
     }
@@ -120,7 +116,7 @@ public class LibroService : ILibroService
         if (libro is null)
             throw new KeyNotFoundException("Libro no encontrado.");
 
-        if (await _libroRepository.AnyDuplicateAsync(dto.Nombre, dto.Nivel, (TipoLibro)dto.Tipo, dto.Edicion, id))
+        if (await _libroRepository.AnyDuplicateAsync(dto.Nombre, dto.Nivel, (TipoLibro)dto.Tipo, id))
             throw new RuleBusinessException("Ya existe otro libro con los mismos datos.");
 
         _mapper.Map(dto, libro);
@@ -142,9 +138,6 @@ public class LibroService : ILibroService
         if (dto.Tipo.HasValue)
             stock = stock.Where(l => (int)l.Tipo == dto.Tipo.Value);
 
-        if (!string.IsNullOrWhiteSpace(dto.Edicion))
-            stock = stock.Where(l => l.Edicion.Contains(dto.Edicion));
-
         var result = stock
             .SelectMany(l => l.Inventarios)
 
@@ -156,7 +149,6 @@ public class LibroService : ILibroService
                 Nivel = g.Key.Nivel,
                 Tipo = g.Key.Tipo.ToString(),
                 Lote = g.Key.Lote,
-                Edicion = g.First().Libro.Edicion,
                 StockTotal = g.Sum(l => l.StockDisponible)
 
             })

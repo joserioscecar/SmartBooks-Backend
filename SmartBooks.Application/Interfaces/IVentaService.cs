@@ -9,6 +9,6 @@ namespace SmartBooks.Application.Interfaces
     {
         Task<VentaResultDto> CreateVentaAsync(CreateVentaDto dto, int usuarioId);
         Task<VentaDetalleDto?> GetByIdAsync(int id);
-        Task<IEnumerable<VentaListDto>> SearchAsync(DateTime? desde, DateTime? hasta, string? cliente, int? libro);
+        Task<IEnumerable<VentaListDto>> SearchAsync(VentaFilterDto filtro);
     }
 }

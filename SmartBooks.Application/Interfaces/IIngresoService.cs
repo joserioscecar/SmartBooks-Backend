@@ -7,6 +7,6 @@ namespace SmartBooks.Application.Interfaces
         Task<IngresoResultDto> RegistrarAsync(CreateIngresoDto dto);
         Task<IngresoDetalleDto?> GetByIdAsync(int id);
         Task<IEnumerable<IngresoResultDto>> BuscarAsync(IngresoFilterDto dto);
-        Task<int[]> GetLotesAsync();
+        Task<int[]> GetLotesAsync(int libroId);
     }
 }

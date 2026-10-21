@@ -31,22 +31,22 @@ public class LibroRepository : ILibroRepository
         return _db.Libros.AsQueryable();
     }
 
-    public async Task<bool> AnyDuplicateAsync(string nombre, string nivel, TipoLibro tipo, string edicion, int? exceptId = null)
+    public async Task<bool> AnyDuplicateAsync(string nombre, string nivel, TipoLibro tipo, int? exceptId = null)
     {
         var q = _db.Libros.AsQueryable();
         if (exceptId.HasValue)
             q = q.Where(l => l.Id != exceptId.Value);
 
-        return await q.AnyAsync(l => l.Nombre == nombre && l.Nivel == nivel && l.Tipo == tipo && l.Edicion == edicion);
+        return await q.AnyAsync(l => l.Nombre == nombre && l.Nivel == nivel && l.Tipo == tipo);
     }
 
-    public async Task<bool> FindDuplicateAsync(string nombre, string nivel, TipoLibro tipo, string edicion, int? exceptId = null)
+    public async Task<bool> FindDuplicateAsync(string nombre, string nivel, TipoLibro tipo, int? exceptId = null)
     {
         var q = _db.Libros.AsQueryable();
         if (exceptId.HasValue)
             q = q.Where(l => l.Id != exceptId.Value);
 
-        return await q.AnyAsync(l => l.Nombre == nombre && l.Nivel == nivel && l.Tipo == tipo && l.Edicion == edicion);
+        return await q.AnyAsync(l => l.Nombre == nombre && l.Nivel == nivel && l.Tipo == tipo);
     }
 
     public async Task SaveChangesAsync()

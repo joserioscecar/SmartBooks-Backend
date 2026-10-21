@@ -25,7 +25,6 @@ namespace SmartBooks.Infrastructure.Migrations
                     Nombres = table.Column<string>(type: "longtext", nullable: false),
                     Email = table.Column<string>(type: "varchar(255)", nullable: false),
                     Celular = table.Column<string>(type: "varchar(255)", nullable: false),
-                    FechaNacimiento = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     FechaCreacion = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     FechaActualizacion = table.Column<DateTime>(type: "datetime(6)", nullable: true)
                 },

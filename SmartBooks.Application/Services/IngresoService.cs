@@ -1,6 +1,7 @@
 using AutoMapper;
 using SmartBooks.Application.DTOs.Ingresos;
 using SmartBooks.Application.Interfaces;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Entities;
 using SmartBooks.Domain.Interfaces;
 
@@ -34,12 +35,12 @@ public class IngresoService : IIngresoService
             Lote = dto.Lote,
             LibroId = dto.LibroId,
             StockDisponible = dto.Unidades,
-            FechaIngreso = DateTime.UtcNow
+            FechaIngreso = ColombiaDateTime.Now
         };
 
         var ingreso = new Ingreso
         {
-            Fecha = DateTime.UtcNow,
+            Fecha = ColombiaDateTime.Now,
             Lote = dto.Lote,
             LibroId = dto.LibroId,
             Unidades = dto.Unidades,
@@ -110,8 +111,8 @@ public class IngresoService : IIngresoService
         return Task.FromResult((IEnumerable<IngresoResultDto>)resultados);
     }
 
-    public Task<int[]> GetLotesAsync()
+    public Task<int[]> GetLotesAsync(int libroId)
     {
-        return _repo.GetLotesAsync();
+        return _repo.GetLotesAsync(libroId);
     }
 }

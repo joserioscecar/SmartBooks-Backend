@@ -9,5 +9,5 @@ public interface IIngresoRepository
     IQueryable<Ingreso> Queryable();
     Task SaveChangesAsync();
 
-    Task<int[]> GetLotesAsync();
+    Task<int[]> GetLotesAsync(int libroId);
 }

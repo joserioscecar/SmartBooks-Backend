@@ -1,6 +1,7 @@
 using AutoMapper;
 using SmartBooks.Application.DTOs.Usuarios;
 using SmartBooks.Application.Interfaces;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Interfaces;
 using SmartBooks.Domain.Entities;
 using SmartBooks.Domain.Enums;
@@ -77,8 +78,9 @@ public class UsuariosService : IUsuariosService
 
     public async Task RegisterAsync(RegisterUsuarioDto dto)
     {
+        var enviarCorreos = _config.GetValue<bool>("Email:Enabled", true);
         if (await _usuarioRepo.GetByEmailAsync(dto.Email) != null)
-            throw new ArgumentException("El correo ya está registrado.");
+            throw new ArgumentException("El correo ya estï¿½ registrado.");
 
         if (!dto.Email.EndsWith(_config.GetValue<string>("Dominio")!))
             throw new ArgumentException($"Solo se permiten correos institucionales (@{_config.GetValue<string>("Dominio")!}).");
@@ -90,23 +92,26 @@ public class UsuariosService : IUsuariosService
             Email = dto.Email.ToLowerInvariant(),
             PasswordHash = _hasher.HashPassword(dto.Password),
             Rol = (RolUsuario)dto.Rol,
-            EmailVerificationToken = Guid.NewGuid().ToString("N"),
-            EmailTokenExpiresAt = DateTime.UtcNow.AddHours(1),
-            Activo = false
+            EmailVerificationToken = enviarCorreos ? Guid.NewGuid().ToString("N") : null,
+            EmailTokenExpiresAt = enviarCorreos ? ColombiaDateTime.Now.AddHours(1) : null,
+            Activo = !enviarCorreos
         };
 
         await _usuarioRepo.AddAsync(usuario);
         await _usuarioRepo.SaveChangesAsync();
 
+        if (!enviarCorreos)
+            return;
+
         var enlaceVerificacion = $"{_config.GetValue<string>("EnlaceVerificacionCorreo")}{usuario.EmailVerificationToken}";
-        await _email.SendEmailAsync(usuario.Email, "Verificación de correo - SmartBook", $"<p>Hola {usuario.Nombres},</p><p>Haz clic <a href='{enlaceVerificacion}'>aquí</a> para verificar tu cuenta.</p>");
+        await _email.SendEmailAsync(usuario.Email, "Verificaciï¿½n de correo - SmartBook", $"<p>Hola {usuario.Nombres},</p><p>Haz clic <a href='{enlaceVerificacion}'>aquï¿½</a> para verificar tu cuenta.</p>");
     }
 
     public async Task VerifyEmailAsync(string token)
     {
         var usuario = await _usuarioRepo.GetByEmailVerificationTokenAsync(token);
-        if (usuario is null || usuario.EmailTokenExpiresAt < DateTime.UtcNow)
-            throw new ArgumentException("El token es inválido o ha expirado.");
+        if (usuario is null || usuario.EmailTokenExpiresAt < ColombiaDateTime.Now)
+            throw new ArgumentException("El token es invï¿½lido o ha expirado.");
 
         usuario.EmailVerificationToken = null;
         usuario.EmailTokenExpiresAt = null;
@@ -118,7 +123,7 @@ public class UsuariosService : IUsuariosService
     {
         var usuario = await _usuarioRepo.GetByEmailAsync(dto.Email.ToLowerInvariant());
         if (usuario is null || !_hasher.VerifyPassword(dto.Password, usuario.PasswordHash))
-            throw new UnauthorizedAccessException("Credenciales inválidas.");
+            throw new UnauthorizedAccessException("Credenciales invï¿½lidas.");
 
         if (!usuario.Activo)
             throw new UnauthorizedAccessException("Cuenta inactiva o sin verificar.");
@@ -140,25 +145,25 @@ public class UsuariosService : IUsuariosService
             throw new KeyNotFoundException("No existe un usuario con ese correo.");
 
         usuario.ResetCodePassword = new Random().Next(100000, 999999).ToString(); 
-        usuario.ResetCodePasswordExpiresAt = DateTime.UtcNow.AddHours(1);
+        usuario.ResetCodePasswordExpiresAt = ColombiaDateTime.Now.AddHours(1);
         await _usuarioRepo.SaveChangesAsync();
 
         var html = $@"
-                <h3>Recuperación de contraseña - SmartBook</h3>
+                <h3>Recuperaciï¿½n de contraseï¿½a - SmartBook</h3>
                 <p>Hola {usuario.Nombres},</p>
-                <p>Has solicitado restablecer tu contraseña. Escribe el siguiente código</p>
-                <p>Código <strong>{usuario.ResetCodePassword}</strong></p>
-                <p>Este enlace expirará en 1 hora.</p>
+                <p>Has solicitado restablecer tu contraseï¿½a. Escribe el siguiente cï¿½digo</p>
+                <p>Cï¿½digo <strong>{usuario.ResetCodePassword}</strong></p>
+                <p>Este enlace expirarï¿½ en 1 hora.</p>
             ";
 
-        await _email.SendEmailAsync(usuario.Email, "Recuperación de contraseña", html);
+        await _email.SendEmailAsync(usuario.Email, "Recuperaciï¿½n de contraseï¿½a", html);
     }
 
     public async Task ResetPasswordAsync(ResetPasswordDto dto)
     {
         var usuario = await _usuarioRepo.GetByResetTokenAsync(dto.Codigo);
-        if (usuario is null || usuario.ResetCodePasswordExpiresAt < DateTime.UtcNow)
-            throw new ArgumentException("El código de restablecimiento es inválido o ha expirado.");
+        if (usuario is null || usuario.ResetCodePasswordExpiresAt < ColombiaDateTime.Now)
+            throw new ArgumentException("El cï¿½digo de restablecimiento es invï¿½lido o ha expirado.");
 
         usuario.PasswordHash = _hasher.HashPassword(dto.NewPassword);
         usuario.ResetCodePassword = null;
@@ -169,11 +174,11 @@ public class UsuariosService : IUsuariosService
 
 
             var html = $@"
-                <h3>Restablecimiento de contraseña</h3>
+                <h3>Restablecimiento de contraseï¿½a</h3>
                 <p>Hola {usuario.Nombres},</p>
-                <p>La contraseña de tu cuenta ha sido restablecida exitosamente.</p>";
+                <p>La contraseï¿½a de tu cuenta ha sido restablecida exitosamente.</p>";
 
-            await _email.SendEmailAsync(usuario.Email, "Restablecimiento de contraseña exitoso - SmartBook", html);
+            await _email.SendEmailAsync(usuario.Email, "Restablecimiento de contraseï¿½a exitoso - SmartBook", html);
 
 
         }

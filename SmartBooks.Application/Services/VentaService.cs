@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using SmartBooks.Application.DTOs.Ventas;
 using SmartBooks.Application.Interfaces;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Entities;
 using SmartBooks.Domain.Exceptions;
 using SmartBooks.Domain.Interfaces;
@@ -47,7 +48,12 @@ public class VentaService : IVentaService
     {
         int count = await _ventaRepo.CountAsync();
         int next = count + 1;
-        return $"FAC-{DateTime.UtcNow.Year}-{next:D6}";
+        return $"FAC-{ColombiaDateTime.Now.Year}-{next:D6}";
+    }
+
+    private static DateTime FechaColombia()
+    {
+        return ColombiaDateTime.Now;
     }
 
     public async Task<VentaResultDto> CreateVentaAsync(CreateVentaDto dto, int usuarioId)
@@ -60,9 +66,6 @@ public class VentaService : IVentaService
         var cliente = await _clienteRepo.GetByIdentificacionAsync(dto.IdentificacionCliente);
         if (cliente is null)
             throw new RuleBusinessException("Cliente no existe.");
-
-        if (string.IsNullOrWhiteSpace(dto.NumeroComprobante))
-            throw new RuleBusinessException("Debe ingresar el número de comprobante.");
 
         if (dto.Items == null || dto.Items.Count == 0)
             throw new RuleBusinessException("Debe incluir al menos un libro.");
@@ -89,7 +92,7 @@ public class VentaService : IVentaService
             ClienteId = cliente.Id,
             UsuarioId = usuario.Id,
             Observaciones = dto.Observaciones,
-            Fecha = DateTime.UtcNow
+            Fecha = FechaColombia()
         };
 
         decimal total = 0;
@@ -175,25 +178,38 @@ public class VentaService : IVentaService
             NumeroComprobante = v.NumeroComprobante,
             Total = v.Total,
             Fecha = v.Fecha,
-            ClienteNombre = v.Cliente.Nombres
+            ClienteNombre = v.Cliente.Nombres,
+            Items = v.Items.Select(i => new VentaItemDto
+            {
+                LibroId = i.LibroId,
+                NombreLibro = i.Libro.Nombre,
+                Nivel = i.Libro.Nivel,
+                Lote = i.Lote,
+                Cantidad = i.Cantidad,
+                PrecioUnitario = i.PrecioUnitario,
+                Subtotal = i.Subtotal
+            }).ToList()
         };
     }
 
-    public Task<IEnumerable<VentaListDto>> SearchAsync(DateTime? desde, DateTime? hasta, string? cliente, int? libro)
+    public Task<IEnumerable<VentaListDto>> SearchAsync(VentaFilterDto filtro)
     {
         var q = _ventaRepo.QueryableWithDetails();
 
-        if (desde.HasValue)
-            q = q.Where(v => v.Fecha >= desde.Value);
+        if (filtro.Desde.HasValue)
+            q = q.Where(v => v.Fecha >= filtro.Desde.Value);
 
-        if (hasta.HasValue)
-            q = q.Where(v => v.Fecha <= hasta.Value);
+        if (filtro.Hasta.HasValue)
+            q = q.Where(v => v.Fecha <= filtro.Hasta.Value);
 
-        if (!string.IsNullOrWhiteSpace(cliente))
-            q = q.Where(v => v.Cliente.Identificacion.Contains(cliente));
+        if (!string.IsNullOrWhiteSpace(filtro.Cliente))
+            q = q.Where(v => v.Cliente.Identificacion.Contains(filtro.Cliente));
 
-        if (libro.HasValue)
-            q = q.Where(v => v.Items.Any(i => i.LibroId == libro.Value));
+        if (filtro.Libro.HasValue)
+            q = q.Where(v => v.Items.Any(i => i.LibroId == filtro.Libro.Value));
+
+        if (!string.IsNullOrWhiteSpace(filtro.Nivel))
+            q = q.Where(v => v.Items.Any(i => i.Libro.Nivel.Contains(filtro.Nivel!)));
 
         var list = q.ToList();
 

@@ -47,10 +47,10 @@ public class IngresosController : ControllerBase
         return Ok(resultados);
     }
 
-    [HttpGet("lotes")]
-    public async Task<IActionResult> Lotes()
+    [HttpGet("lotes/{libroId:int}")]
+    public async Task<IActionResult> Lotes(int libroId)
     {
-        var resultados = await _service.GetLotesAsync();
+        var resultados = await _service.GetLotesAsync(libroId);
         return Ok(resultados);
     }
 

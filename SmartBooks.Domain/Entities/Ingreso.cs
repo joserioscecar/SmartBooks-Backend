@@ -7,7 +7,7 @@ namespace SmartBooks.Domain.Entities
     {
         public int Id { get; set; }
 
-        public DateTime Fecha { get; set; } = DateTime.UtcNow;
+        public DateTime Fecha { get; set; } = ColombiaDateTime.Now;
 
         [Required]
         public int LibroId { get; set; }

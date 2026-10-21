@@ -19,12 +19,12 @@ public class InventariosController : ControllerBase
 
 
     [HttpGet]
-    public async Task<IActionResult> GetByLote(int? lote)
+    public async Task<IActionResult> GetByLote([FromQuery] int? lote, [FromQuery] int? libroId = null)
     {
-        var lotes = await _service.GetLotesByLoteAsync(lote);
+        var lotes = await _service.GetLotesByLoteAsync(lote, libroId);
 
         if (lotes == null || !lotes.Any())
-            return NotFound(new { mensaje = $"No existen lotes para lote '{lote}'." });
+            return NotFound(new { mensaje = "No existen registros de inventario para los filtros indicados." });
 
         return Ok(lotes);
     }

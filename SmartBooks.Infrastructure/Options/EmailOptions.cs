@@ -3,6 +3,7 @@
 public class EmailOptions
 {
     public const string SectionName = "Email";
+    public bool Enabled { get; init; } = true;
 
     public string SmtpHost { get; init; } = string.Empty;
     public int Port { get; init; }

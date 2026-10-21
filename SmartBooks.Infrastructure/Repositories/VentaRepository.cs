@@ -17,6 +17,7 @@ public class VentaRepository : IVentaRepository
     public async Task<Venta?> GetByIdWithDetailsAsync(int id)
     {
         return await _db.Ventas
+            .AsNoTracking()
             .Include(v => v.Cliente)
             .Include(v => v.Usuario)
             .Include(v => v.Items).ThenInclude(i => i.Libro)
@@ -26,14 +27,13 @@ public class VentaRepository : IVentaRepository
     public IQueryable<Venta> QueryableWithDetails()
     {
         return _db.Ventas
-           .Include(v => v.Cliente)
+            .AsNoTracking()
+            .Include(v => v.Cliente)
             .Include(v => v.Items)
-           .ThenInclude(i => i.Libro)
-             .Include(v => v.Items)
-            .AsQueryable();
+            .ThenInclude(i => i.Libro);
     }
 
-    public IQueryable<Venta> Queryable() => _db.Ventas.AsQueryable();
+    public IQueryable<Venta> Queryable() => _db.Ventas;
 
     public async Task<int> CountAsync()
     {
@@ -62,7 +62,10 @@ public class VentaRepository : IVentaRepository
 
     public async Task<IEnumerable<Venta>> GetByDateAsync(DateOnly date)
     {
-        return await _db.Ventas.AsNoTracking()
-            .Where(v => DateOnly.FromDateTime(v.Fecha) == date).ToListAsync();
+        return await QueryableWithDetails()
+            .Where(v => v.Fecha.Year == date.Year
+                && v.Fecha.Month == date.Month
+                && v.Fecha.Day == date.Day)
+            .ToListAsync();
     }
 }

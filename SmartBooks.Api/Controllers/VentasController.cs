@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SmartBooks.Application.DTOs.Ventas;
 using SmartBooks.Application.Interfaces;
 
 namespace SmartBooks.Api.Controllers;
@@ -49,9 +50,9 @@ public class VentasController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Buscar([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta, [FromQuery] string? cliente, [FromQuery] int? libro)
+    public async Task<IActionResult> Buscar([FromQuery] VentaFilterDto filtro)
     {
-        var resultados = await _ventaService.SearchAsync(desde, hasta, cliente, libro);
+        var resultados = await _ventaService.SearchAsync(filtro);
         return Ok(resultados);
     }
 }

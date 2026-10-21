@@ -27,6 +27,7 @@ public class LotesController : ControllerBase
 
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> PostLotes(CrearLoteDto dto)
     {
 

@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
         public string NumeroRecibo { get; set; } = string.Empty;
-        public string NumeroComprobante { get; set; } = string.Empty;
+        public string? NumeroComprobante { get; set; }
 
         public decimal Total { get; set; }
 

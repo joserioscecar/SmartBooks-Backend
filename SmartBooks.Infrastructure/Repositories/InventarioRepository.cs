@@ -14,66 +14,44 @@ public class InventarioRepository : IInventarioRepository
         _db = db;
     }
 
-
-    public async Task<Inventario?> GetLoteWithLibroAsync(int loteId)
-    {
-        return await _db.Inventarios
-            .Include(l => l.Libro)
-            .FirstOrDefaultAsync(l => l.Id == loteId);
-    }
-
     public async Task AddAsync(Inventario inventario)
     {
         await _db.Inventarios.AddAsync(inventario);
     }
 
-
     public async Task<int> SumIngresosByLoteAsync(int libroId, int lote)
     {
         return await _db.Ingresos
-            .Where(i => i.Lote == lote)
-            .Where(v => v.Libro.Id == libroId)
+            .Where(i => i.Lote == lote && i.LibroId == libroId)
             .SumAsync(i => i.Unidades);
     }
 
-
-    public async Task<int> SumVentasByLoteAsync(int libroId,int lote)
+    public async Task<int> SumVentasByLoteAsync(int libroId, int lote)
     {
         return await _db.VentaItems
-            .Where(v => v.Lote == lote)
-            .Where(v=>v.Libro.Id== libroId)
+            .Where(v => v.Lote == lote && v.LibroId == libroId)
             .SumAsync(v => v.Cantidad);
     }
-
-
-    public async Task<Inventario?> GetByCodigoExactoAsync(int lote)
-    {
-        return await _db.Inventarios
-            .Include(l => l.Libro)
-            .FirstOrDefaultAsync(l => l.Lote == lote);
-    }
-
 
     public async Task<Inventario?> GetByCodigoAndLibroAsync(int lote, int libroId)
     {
         return await _db.Inventarios
-            .Include(l => l.Libro)
-            .Where(l => l.Lote== lote) 
-            .Where(l => l.LibroId == libroId)
+            .Where(l => l.Lote == lote && l.LibroId == libroId)
             .OrderBy(l => l.Id)
             .FirstOrDefaultAsync();
     }
 
-    public async Task<IEnumerable<Inventario>> GetLotesByLoteAsync(int? lote)
+    public async Task<IEnumerable<Inventario>> GetLotesByLoteAsync(int? lote, int? libroId = null)
     {
-        var query = _db.Inventarios
-            .Include(l => l.Libro)
-            .AsQueryable();
+        IQueryable<Inventario> query = _db.Inventarios
+            .AsNoTracking()
+            .Include(l => l.Libro);
 
         if (lote.HasValue)
-        {
             query = query.Where(l => l.Lote == lote.Value);
-        }
+
+        if (libroId.HasValue)
+            query = query.Where(l => l.LibroId == libroId.Value);
 
         return await query
             .OrderBy(l => l.Lote)
@@ -82,18 +60,11 @@ public class InventarioRepository : IInventarioRepository
 
     public IQueryable<Inventario> Queryable()
     {
-        return _db.Inventarios.AsQueryable();
+        return _db.Inventarios.AsNoTracking();
     }
 
     public async Task SaveChangesAsync()
     {
         await _db.SaveChangesAsync();
-         
     }
-
-    public async Task<Inventario?> FindByIdAsync(int id)
-    {
-        return await _db.Inventarios.FindAsync(id);
-    }
-
 }

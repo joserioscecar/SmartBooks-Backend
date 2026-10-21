@@ -2,6 +2,7 @@
 using SmartBooks.Application.DTOs.Clientes;
 using SmartBooks.Application.Extensions;
 using SmartBooks.Application.Interfaces;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Entities;
 using SmartBooks.Domain.Exceptions;
 using SmartBooks.Domain.Interfaces;
@@ -64,7 +65,7 @@ public class ClientesService : IClientesService
         c.Nombres = StringSanitizer.WithoutDiacritics(dto.Nombres.Trim());
         c.Email = dto.Email.ToLowerInvariant();
         c.Celular = dto.Celular;
-        c.FechaActualizacion = DateTime.UtcNow;
+        c.FechaActualizacion = ColombiaDateTime.Now;
 
         await _repo.SaveChangesAsync();
     }

@@ -18,6 +18,9 @@ public class EmailService : IEmailService
 
     public async Task SendEmailAsync(string to, string subject, string htmlBody)
     {
+        if (!_emailOptions.Enabled)
+            return;
+
         var email = BuildBaseEmail(to, subject);
         email.Body = new TextPart("html") { Text = htmlBody };
 
@@ -31,6 +34,9 @@ public class EmailService : IEmailService
         byte[] attachmentBytes,
         string attachmentName)
     {
+        if (!_emailOptions.Enabled)
+            return;
+
         var email = BuildBaseEmail(to, subject);
 
         var builder = new BodyBuilder { HtmlBody = html };

@@ -18,6 +18,6 @@ public class Usuario
     public string? ResetCodePassword { get; set; }
     public DateTime? ResetCodePasswordExpiresAt { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; } = ColombiaDateTime.Now;
+    public DateTime? UpdatedAt { get; set; } = ColombiaDateTime.Now;
 }

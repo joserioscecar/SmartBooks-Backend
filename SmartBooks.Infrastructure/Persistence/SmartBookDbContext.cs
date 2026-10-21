@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using SmartBooks.Domain;
 using SmartBooks.Domain.Entities;
 using SmartBooks.Domain.Enums;
 using SmartBooks.Infrastructure.Security;
@@ -60,15 +61,15 @@ public class SmartBookDbContext : DbContext
             Identificacion = "892201263",
             Nombres = "Administrador CDI",
             Email = $"centrodeidiomas@{_configuration["Dominio"]}",
-            PasswordHash = PasswordHasherHelper.HashPassword($"AdminCDI{DateTime.UtcNow.Year}"),
+            PasswordHash = PasswordHasherHelper.HashPassword($"AdminCDI{ColombiaDateTime.Now.Year}"),
             Rol = RolUsuario.Admin,
             Activo = true,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = ColombiaDateTime.Now
         });
 
 
         b.Entity<Libro>()
-            .HasIndex(x => new { x.Nombre, x.Nivel, x.Tipo, x.Edicion })
+            .HasIndex(x => new { x.Nombre, x.Nivel, x.Tipo })
             .IsUnique();
 
         b.Entity<Inventario>().Property(x => x.StockDisponible)
@@ -98,12 +99,12 @@ public class SmartBookDbContext : DbContext
         {
             if (entry.State == EntityState.Added)
             {
-                entry.Property("CreatedAt").CurrentValue = DateTime.UtcNow;
+                entry.Property("CreatedAt").CurrentValue = ColombiaDateTime.Now;
             }
 
             if (entry.State == EntityState.Modified)
             {
-                entry.Property("UpdatedAt").CurrentValue = DateTime.UtcNow;
+                entry.Property("UpdatedAt").CurrentValue = ColombiaDateTime.Now;
             }
         }
 

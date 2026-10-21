@@ -19,13 +19,11 @@ namespace SmartBooks.Application.Mapping
             CreateMap<CreateLibroDto, Libro>()
                 .ForMember(dest => dest.Nombre, opt => opt.MapFrom(src => src.Nombre != null ? src.Nombre.Trim() : src.Nombre))
                 .ForMember(dest => dest.Nivel, opt => opt.MapFrom(src => src.Nivel != null ? src.Nivel.Trim() : src.Nivel))
-                .ForMember(dest => dest.Edicion, opt => opt.MapFrom(src => src.Edicion != null ? src.Edicion.Trim() : src.Edicion))
                 .ForMember(dest => dest.Tipo, opt => opt.MapFrom(src => (TipoLibro)src.Tipo));
 
             CreateMap<UpdateLibroDto, Libro>()
                 .ForMember(dest => dest.Nombre, opt => opt.MapFrom(src => src.Nombre != null ? src.Nombre.Trim() : src.Nombre))
                 .ForMember(dest => dest.Nivel, opt => opt.MapFrom(src => src.Nivel != null ? src.Nivel.Trim() : src.Nivel))
-                .ForMember(dest => dest.Edicion, opt => opt.MapFrom(src => src.Edicion != null ? src.Edicion.Trim() : src.Edicion))
                 .ForMember(dest => dest.Tipo, opt => opt.MapFrom(src => (TipoLibro)src.Tipo));
         }
     }

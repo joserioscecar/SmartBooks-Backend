@@ -7,5 +7,6 @@ public class ClienteDto
     public string Nombres { get; set; } = default!;
     public string Email { get; set; } = default!;
     public string Celular { get; set; } = default!;
-
+    public DateTime FechaCreacion { get; set; }
+    public DateTime? FechaActualizacion { get; set; }
 }
