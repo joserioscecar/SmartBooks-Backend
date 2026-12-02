@@ -11,6 +11,7 @@ namespace SmartBooks.Domain.Entities;
 public class Libro
 {
     public int Id { get; set; }
+    public bool Eliminado { get; set; }
     public string Nombre { get; set; } = default!;
     public string Nivel { get; set; } = default!;
     public TipoLibro Tipo { get; set; }  

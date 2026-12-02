@@ -2,6 +2,7 @@ namespace SmartBooks.Domain.Interfaces;
 
 public interface IVentaRepository
 {
+    Task<IReadOnlyList<SmartBooks.Domain.Queries.VentaResumen>> SearchResumenAsync(DateTime? desde, DateTime? hasta, string? cliente, int? libro, string? nivel);
     Task AddAsync(Venta venta);
 
     Task<Venta?> GetByIdWithDetailsAsync(int id);

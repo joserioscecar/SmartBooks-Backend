@@ -5,6 +5,7 @@ using SmartBooks.Domain;
 using SmartBooks.Domain.Entities;
 using SmartBooks.Domain.Exceptions;
 using SmartBooks.Domain.Interfaces;
+using SmartBooks.Domain.Queries;
 
 namespace SmartBooks.Application.Services;
 
@@ -17,7 +18,6 @@ public class VentaService : IVentaService
     private readonly IInventarioRepository _inventarioRepo;
     private readonly IPdfGenerator _pdf;
     private readonly IEmailService _email;
-    private readonly ILibroRepository  _libroRepository;
     private readonly IConfiguration _configuration;
 
     public VentaService(
@@ -28,7 +28,6 @@ public class VentaService : IVentaService
         IInventarioRepository inventarioRepo,
         IPdfGenerator pdf,
         IEmailService email,
-        ILibroRepository libroRepository,
         IConfiguration configuration
         )
     {
@@ -39,7 +38,6 @@ public class VentaService : IVentaService
         _inventarioRepo = inventarioRepo;
         _pdf = pdf;
         _email = email;
-        _libroRepository = libroRepository;
 
         _configuration = configuration;
     }
@@ -70,20 +68,28 @@ public class VentaService : IVentaService
         if (dto.Items == null || dto.Items.Count == 0)
             throw new RuleBusinessException("Debe incluir al menos un libro.");
 
-        foreach (var item in dto.Items)
+        if (dto.Items.Any(i => i.Cantidad <= 0))
+            throw new RuleBusinessException("Cantidad inválida.");
+
+        var items = dto.Items.GroupBy(i => new LibroLote(i.LibroId, i.Lote))
+            .Select(g => new { Par = g.Key, Cantidad = g.Sum(i => i.Cantidad) }).ToList();
+        var pares = items.Select(i => i.Par).ToArray();
+        var inventarios = (await _inventarioRepo.GetParaVentaAsync(pares))
+            .GroupBy(i => new LibroLote(i.LibroId, i.Lote))
+            .ToDictionary(g => g.Key, g => g.First());
+        var precios = (await _ingresoRepo.GetUltimosPreciosAsync(pares))
+            .ToDictionary(p => new LibroLote(p.LibroId, p.Lote), p => p.ValorVentaPublico);
+
+        // Validate every item before modifying tracked stock.
+        foreach (var item in items)
         {
-            var lote = await _inventarioRepo.GetByCodigoAndLibroAsync(item.Lote, item.LibroId);
-
-            if (lote is null)
-                throw new RuleBusinessException($"No existe lote '{item.Lote}' para el libro {item.LibroId}.");
-
-            if (item.Cantidad <= 0)
-                throw new RuleBusinessException("Cantidad inválida.");
-
-            if (lote.StockDisponible < item.Cantidad)
-                throw new RuleBusinessException($"Stock insuficiente en lote {lote.Lote}.");
+            if (!inventarios.TryGetValue(item.Par, out var inventario))
+                throw new RuleBusinessException($"No existe lote '{item.Par.Lote}' para el libro {item.Par.LibroId}.");
+            if (inventario.StockDisponible < item.Cantidad)
+                throw new RuleBusinessException($"Stock insuficiente en lote {inventario.Lote}.");
+            if (!precios.TryGetValue(item.Par, out var precio) || precio <= 0)
+                throw new ArgumentException($"No existe ingreso registrado con precio válido para el lote {inventario.Lote}.");
         }
-
 
         var venta = new Venta
         {
@@ -95,64 +101,38 @@ public class VentaService : IVentaService
             Fecha = FechaColombia()
         };
 
-        decimal total = 0;
-
-       
-        foreach (var item in dto.Items)
+        foreach (var item in items)
         {
-            var inventario = await _inventarioRepo.GetByCodigoAndLibroAsync(item.Lote, item.LibroId);
-
-            var libro = await _libroRepository.GetByIdAsync(item.LibroId);
-
-
-            var valorVentaPublico = _ingresoRepo.Queryable().Where(l => l.LibroId == item.LibroId && l.Lote == item.Lote).Select(p=>p.ValorVentaPublico).FirstOrDefault();
-
-            if (valorVentaPublico ==0 )
-                throw new ArgumentException($"No existe ingreso registrado para el lote {inventario!.Lote}.");
-
-
-            var subtotal = valorVentaPublico * item.Cantidad;
-            total += subtotal;
-
+            var inventario = inventarios[item.Par];
+            var precio = precios[item.Par];
             inventario.StockDisponible -= item.Cantidad;
-
-            await _clienteRepo.SaveChangesAsync();
-            
-
+            venta.Total += precio * item.Cantidad;
             venta.Items.Add(new VentaItem
             {
-                LibroId = item.LibroId,
-                Lote = item.Lote,
+                LibroId = item.Par.LibroId,
+                Lote = item.Par.Lote,
                 Cantidad = item.Cantidad,
-                PrecioUnitario = valorVentaPublico
+                PrecioUnitario = precio
             });
         }
 
-        venta.Total = total;
-
+        // A single SaveChanges commits stock, sale and items atomically.
         await _ventaRepo.AddAsync(venta);
         await _ventaRepo.SaveChangesAsync();
 
-        var ventaCompleta = await _ventaRepo.GetByIdWithDetailsAsync(venta.Id);
-
-        if (ventaCompleta != null)
+        if (_configuration.GetValue<bool>("EnviarFactura"))
         {
-
-
-            if (_configuration.GetValue<bool>("EnviarFactura")) {
-
+            var ventaCompleta = await _ventaRepo.GetByIdWithDetailsAsync(venta.Id);
+            if (ventaCompleta != null)
+            {
                 var pdfBytes = _pdf.GenerarFacturaPdf(ventaCompleta);
-
                 await _email.SendEmailWithAttachmentAsync(
                     cliente.Email,
                     $"Factura - {ventaCompleta.NumeroRecibo}",
                     "<p>Gracias por su compra.</p>",
                     pdfBytes,
-                    $"Factura_{ventaCompleta.NumeroRecibo}.pdf"
-                );
+                    $"Factura_{ventaCompleta.NumeroRecibo}.pdf");
             }
-
-
         }
 
         return new VentaResultDto
@@ -192,37 +172,18 @@ public class VentaService : IVentaService
         };
     }
 
-    public Task<IEnumerable<VentaListDto>> SearchAsync(VentaFilterDto filtro)
+    public async Task<IEnumerable<VentaListDto>> SearchAsync(VentaFilterDto filtro)
     {
-        var q = _ventaRepo.QueryableWithDetails();
-
-        if (filtro.Desde.HasValue)
-            q = q.Where(v => v.Fecha >= filtro.Desde.Value);
-
-        if (filtro.Hasta.HasValue)
-            q = q.Where(v => v.Fecha <= filtro.Hasta.Value);
-
-        if (!string.IsNullOrWhiteSpace(filtro.Cliente))
-            q = q.Where(v => v.Cliente.Identificacion.Contains(filtro.Cliente));
-
-        if (filtro.Libro.HasValue)
-            q = q.Where(v => v.Items.Any(i => i.LibroId == filtro.Libro.Value));
-
-        if (!string.IsNullOrWhiteSpace(filtro.Nivel))
-            q = q.Where(v => v.Items.Any(i => i.Libro.Nivel.Contains(filtro.Nivel!)));
-
-        var list = q.ToList();
-
-        var result = list.Select(v => new VentaListDto
+        var list = await _ventaRepo.SearchResumenAsync(
+            filtro.Desde, filtro.Hasta, filtro.Cliente, filtro.Libro, filtro.Nivel);
+        return list.Select(v => new VentaListDto
         {
             Id = v.Id,
             NumeroRecibo = v.NumeroRecibo,
             NumeroComprobante = v.NumeroComprobante,
             Total = v.Total,
             Fecha = v.Fecha,
-            ClienteNombre = v.Cliente.Nombres
-        });
-
-        return Task.FromResult(result);
+            ClienteNombre = v.ClienteNombre
+        }).ToList();
     }
 }

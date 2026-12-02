@@ -19,30 +19,18 @@ public class InventarioService : IInventarioService
 
     public async Task<IEnumerable<InventarioDto>> GetLotesByLoteAsync(int? lote, int? libroId = null)
     {
-        var lotes = await _repo.GetLotesByLoteAsync(lote, libroId);
-
-        var result = new List<InventarioDto>();
-
-        foreach (var i in lotes)
+        var lotes = await _repo.GetResumenAsync(lote, libroId);
+        return lotes.Select(i => new InventarioDto
         {
-            var cantidadIngresada = await _repo.SumIngresosByLoteAsync(i.Libro.Id, i.Lote);
-            var cantidadVendida = await _repo.SumVentasByLoteAsync(i.Libro.Id, i.Lote);
-
-
-            result.Add(new InventarioDto
-            {
-                LibroId = i.Libro.Id,
-                NombreLibro = i.Libro.Nombre,
-                NivelLibro = i.Libro.Nivel,
-                TipoLibro = i.Libro.Tipo.ToString(),
-                CantidadIngresada = cantidadIngresada,
-                CantidadVendida = cantidadVendida,
-                StockDisponible = i.StockDisponible,
-                Lote = i.Lote
-            });
-        }
-
-        return result;
+            LibroId = i.LibroId,
+            NombreLibro = i.NombreLibro,
+            NivelLibro = i.NivelLibro,
+            TipoLibro = i.TipoLibro.ToString(),
+            CantidadIngresada = i.CantidadIngresada,
+            CantidadVendida = i.CantidadVendida,
+            StockDisponible = i.StockDisponible,
+            Lote = i.Lote
+        }).ToList();
     }
 
 

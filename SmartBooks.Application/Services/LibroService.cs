@@ -66,6 +66,9 @@ public class LibroService : ILibroService
             }
         }
 
+        if (await _libroRepository.AnyDuplicateAsync(dto.Nombre, dto.Nivel, dto.Tipo))
+            throw new RuleBusinessException("Ya existe un libro eliminado con los mismos datos.");
+
         var entity = _mapper.Map<Libro>(dto);
         await _libroRepository.AddAsync(entity);
         await _libroRepository.SaveChangesAsync();
@@ -87,10 +90,34 @@ public class LibroService : ILibroService
 
 
 
-    public async Task<LibroDto?> GetByIdAsync(int id)
+    public async Task<LibroDetalleDto?> GetByIdAsync(int id)
     {
         var l = await _libroRepository.GetByIdAsync(id);
-        return l is null ? null : _mapper.Map<LibroDto>(l);
+        if (l is null)
+            return null;
+
+        var inventario = _inventarioRepository.Queryable()
+            .Where(i => i.LibroId == id);
+        var lote = inventario.OrderByDescending(i => i.Lote)
+            .Select(i => (int?)i.Lote).FirstOrDefault();
+        var ingreso = _ingresoReposotory.Queryable()
+            .Where(i => i.LibroId == id && i.Lote == lote)
+            .OrderByDescending(i => i.Fecha)
+            .ThenByDescending(i => i.Id)
+            .FirstOrDefault();
+
+        return new LibroDetalleDto
+        {
+            Id = l.Id,
+            Nombre = l.Nombre,
+            Nivel = l.Nivel,
+            Tipo = l.Tipo.ToString(),
+            Lote = lote ?? 0,
+            StockTotal = inventario.Where(i => i.Lote == lote)
+                .Sum(i => (int?)i.StockDisponible) ?? 0,
+            ValorCompa = ingreso?.ValorCompra ?? 0,
+            ValorVentaPulico = ingreso?.ValorVentaPublico ?? 0
+        };
     }
 
     public async Task<IEnumerable<LibroDto>> SearchAsync(BookFilterDto dto)
@@ -108,6 +135,16 @@ public class LibroService : ILibroService
 
         var items = await Task.FromResult(q.Select(l => l).ToList());
         return _mapper.Map<IEnumerable<LibroDto>>(items);
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        var libro = await _libroRepository.GetByIdAsync(id);
+        if (libro is null)
+            throw new KeyNotFoundException("Libro no encontrado.");
+
+        libro.Eliminado = true;
+        await _libroRepository.SaveChangesAsync();
     }
 
     public async Task UpdateAsync(int id, UpdateLibroDto dto)

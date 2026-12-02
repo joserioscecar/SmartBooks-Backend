@@ -24,7 +24,7 @@ public class LoteRepository : ILoteRepository
 
     public async Task<IEnumerable<Lote>> GetLotesAsync()
     {
-        return _db.Lotes.AsEnumerable().OrderByDescending(l=>l.Codigo);
+        return await _db.Lotes.AsNoTracking().OrderByDescending(l => l.Codigo).ToListAsync();
     }
 
     public async Task<bool> ExisteLoteAsync(int codigo)

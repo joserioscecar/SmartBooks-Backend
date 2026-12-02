@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using SmartBooks.Application.DTOs.Usuarios;
 using SmartBooks.Application.Interfaces;
 using SmartBooks.Infrastructure.Options;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace SmartBooks.Api.Controllers;
 
@@ -59,7 +60,8 @@ public class SeguridadController : ControllerBase
             var result = await _usuariosService.LoginAsync(dto);
             return Ok(new
             {
-                token = result.Token,
+                accessToken = result.Token,
+                expiresAt = new JwtSecurityTokenHandler().ReadJwtToken(result.Token).Payload.Expiration,
                 usuario = new
                 {
                     result.Usuario.Identificacion,

@@ -18,17 +18,17 @@ public class LibroRepository : ILibroRepository
 
     public async Task<Libro?> GetByIdAsync(int id)
     {
-        return await _db.Libros.FindAsync(id);
+        return await _db.Libros.FirstOrDefaultAsync(l => l.Id == id && !l.Eliminado);
     }
 
     public async Task<int> GetCountAsync()
     {
-        return await _db.Libros.CountAsync();
+        return await _db.Libros.CountAsync(l => !l.Eliminado);
     }
 
     public IQueryable<Libro> Queryable()
     {
-        return _db.Libros.AsQueryable();
+        return _db.Libros.Where(l => !l.Eliminado);
     }
 
     public async Task<bool> AnyDuplicateAsync(string nombre, string nivel, TipoLibro tipo, int? exceptId = null)

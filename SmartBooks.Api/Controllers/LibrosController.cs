@@ -56,6 +56,14 @@ public class LibrosController : ControllerBase
         return Ok(new { mensaje = "Libro actualizado correctamente." });
     }
 
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Eliminar(int id)
+    {
+        await _libroService.DeleteAsync(id);
+        return NoContent();
+    }
+
 
     [HttpGet]
     public async Task<IActionResult> VerStockPorLibro([FromQuery] BookFilterDto dto)
